@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+@theme {
+  /* Typography */
+  --font-display: var(--font-display-serif), "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-sans-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Primary — deep navy */
+  --color-ink-950: #04182b;
+  --color-ink-900: #0a2540;
+  --color-ink-800: #123657;
+  --color-ink-700: #1b4a75;
+  --color-ink-600: #2b5f8f;
+  --color-ink-500: #4a7ba8;
+  --color-ink-300: #a9c2d8;
+  --color-ink-100: #dce6ef;
+
+  /* Accent — scientific teal */
+  --color-accent-700: #0a6f6c;
+  --color-accent-600: #0c8b86;
+  --color-accent-500: #14a6a0;
+  --color-accent-400: #3fc0ba;
+  --color-accent-300: #7fd8d3;
+  --color-accent-100: #d9f1ef;
+
+  /* Neutrals */
+  --color-sand-50: #f8f7f3;
+  --color-sand-100: #f2f0e9;
+  --color-sand-200: #e6e2d7;
+  --color-sand-300: #d5d0c2;
+  --color-graphite-900: #10161d;
+  --color-graphite-700: #39424e;
+  --color-graphite-600: #4d5866;
+  --color-graphite-500: #5f6b78;
+  --color-graphite-400: #8b95a1;
+
+  /* Shadows */
+  --shadow-soft: 0 24px 60px -32px rgba(10, 37, 64, 0.38);
+  --shadow-lift: 0 34px 80px -38px rgba(10, 37, 64, 0.5);
+  --shadow-ring: 0 0 0 1px rgba(10, 37, 64, 0.06);
+
+  /* Radii */
+  --radius-4xl: 2rem;
+  --radius-5xl: 2.75rem;
+
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-sand-50);
+    color: var(--color-graphite-900);
+    font-family: var(--font-sans);
+    font-feature-settings: "kern" 1, "liga" 1;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    background-color: var(--color-accent-300);
+    color: var(--color-ink-950);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-600);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+  }
+}
+
+@utility container-pg {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 80rem;
+  padding-inline: 1.25rem;
+
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+
+  @media (width >= 80rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+@utility container-narrow {
+  width: 100%;
+  margin-inline: auto;
+  max-width: 56rem;
+  padding-inline: 1.25rem;
+
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}
+
+@utility eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-accent-700);
+}
+
+@utility eyebrow-light {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-accent-300);
+}
+
+@utility hairline {
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    var(--color-sand-300) 20%,
+    var(--color-sand-300) 80%,
+    transparent
+  );
+  height: 1px;
+}
+
+/* Fine dotted texture used behind scientific sections */
+@utility dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@utility dot-grid-light {
+  background-image: radial-gradient(rgba(10, 37, 64, 0.13) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
