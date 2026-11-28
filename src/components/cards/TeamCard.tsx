@@ -18,7 +18,7 @@ export function TeamCard({ member, index }: { member: TeamMemberData; index: num
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={member.image}
-            alt={member.imageIsIllustrative ? `Illustrative placeholder portrait for ${member.name}` : `${member.name}, ${member.role}`}
+            alt={member.imageIsIllustrative ? `AI-generated placeholder portrait for ${member.name}` : `${member.name}, ${member.role}`}
             loading="lazy"
             width={800}
             height={1000}
@@ -28,11 +28,6 @@ export function TeamCard({ member, index }: { member: TeamMemberData; index: num
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-t from-ink-950/80 via-ink-950/10 to-transparent"
           />
-          {member.imageIsIllustrative ? (
-            <span className="absolute right-3 top-3 rounded-full bg-ink-950/80 px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-wider text-white">
-              Illustrative
-            </span>
-          ) : null}
           <p className="absolute bottom-4 left-5 right-5 font-display text-[1.3rem] leading-tight text-white">
             {member.name}
           </p>

@@ -106,7 +106,7 @@ export default async function WhyUsPage() {
           <SectionHeading
             eyebrow="The team"
             title="Senior consultants, not hand-offs"
-            body="AI-generated illustrative portraits and placeholder bios — replace with approved team photos and profiles."
+            body="The portraits are AI-generated and the profiles are placeholders, not actual staff."
           />
           <div className="mt-14 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
             {teamMembers.map((member, index) => (

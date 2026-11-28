@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { TeamCard } from "../src/components/cards/TeamCard";
 import { teamMembers } from "../src/content/whyUs";
 import { socialImage } from "../src/lib/siteConfig";
+import WhyUsPage from "../src/app/why-us/page";
 
 const root = process.cwd();
 const sourceRoot = join(root, "src");
@@ -76,7 +77,26 @@ test("social preview metadata points at bundled images", () => {
   }
 });
 
-test("illustrative portraits are visibly and accessibly labeled", () => {
+test("the team section discloses placeholders without the removed wording", async () => {
+  const previousDatabaseUrl = process.env.DATABASE_URL;
+  delete process.env.DATABASE_URL;
+  try {
+    const html = renderToStaticMarkup(await WhyUsPage());
+    const heading = html.indexOf("Senior consultants, not hand-offs");
+    assert.ok(heading >= 0);
+    const start = html.lastIndexOf("<section", heading);
+    const end = html.indexOf("</section>", heading);
+    assert.ok(start >= 0 && end > start);
+    const teamSection = html.slice(start, end);
+    assert.match(teamSection, /portraits are AI-generated and the profiles are placeholders, not actual staff/i);
+    assert.doesNotMatch(teamSection, /illustrative/i);
+  } finally {
+    if (previousDatabaseUrl === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = previousDatabaseUrl;
+  }
+});
+
+test("placeholder portraits are accessibly labeled without a photo badge", () => {
   const member = {
     name: "Example Person",
     role: "Consultant",
@@ -88,8 +108,8 @@ test("illustrative portraits are visibly and accessibly labeled", () => {
     member: { ...member, imageIsIllustrative: true },
     index: 0,
   }));
-  assert.match(illustrative, /alt="Illustrative placeholder portrait for Example Person"/);
-  assert.match(illustrative, />Illustrative<\/span>/);
+  assert.match(illustrative, /alt="AI-generated placeholder portrait for Example Person"/);
+  assert.doesNotMatch(illustrative, /illustrative/i);
   for (const entry of teamMembers) {
     if (/^\/images\/team-[1-4]\.jpg$/.test(entry.image)) {
       assert.equal(entry.imageIsIllustrative, true, `${entry.image} must be marked illustrative`);
@@ -98,5 +118,5 @@ test("illustrative portraits are visibly and accessibly labeled", () => {
 
   const approved = renderToStaticMarkup(createElement(TeamCard, { member, index: 0 }));
   assert.match(approved, /alt="Example Person, Consultant"/);
-  assert.doesNotMatch(approved, />Illustrative<\/span>/);
+  assert.doesNotMatch(approved, /illustrative/i);
 });
