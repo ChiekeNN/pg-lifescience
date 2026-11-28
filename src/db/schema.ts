@@ -12,7 +12,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 /**
- * Postgres `bytea` column. Used to store candidate CVs (max 5MB) so the
+ * Postgres `bytea` column. Used to store candidate CVs (max 4 MB) so the
  * admin team can download them later without relying on ephemeral disk.
  */
 export const bytea = customType<{ data: Buffer; notNull: false }>({
@@ -21,6 +21,11 @@ export const bytea = customType<{ data: Buffer; notNull: false }>({
   },
 });
 
+/**
+ * Access is server-side only. RLS without public policies protects the tables
+ * from direct access through services such as the Supabase Data API. The
+ * DATABASE_URL role must own the tables or otherwise bypass RLS.
+ */
 export const enquiries = pgTable(
   "enquiries",
   {
@@ -44,7 +49,7 @@ export const enquiries = pgTable(
   (table) => ({
     createdAtIdx: index("enquiries_created_at_idx").on(table.createdAt),
   }),
-);
+).enableRLS();
 
 export const placements = pgTable(
   "placements",
@@ -63,7 +68,7 @@ export const placements = pgTable(
   (table) => ({
     publishedIdx: index("placements_published_idx").on(table.published),
   }),
-);
+).enableRLS();
 
 export const testimonials = pgTable(
   "testimonials",
@@ -81,7 +86,7 @@ export const testimonials = pgTable(
   (table) => ({
     publishedIdx: index("testimonials_published_idx").on(table.published),
   }),
-);
+).enableRLS();
 
 export const siteStats = pgTable(
   "site_stats",
@@ -98,7 +103,7 @@ export const siteStats = pgTable(
   (table) => ({
     keyIdx: uniqueIndex("site_stats_key_idx").on(table.key),
   }),
-);
+).enableRLS();
 
 /* ------------------------------------------------------------------ */
 /* Auth.js / NextAuth tables                                           */
@@ -112,7 +117,7 @@ export const users = pgTable("users", {
   image: text("image"),
   passwordHash: text("password_hash"),
   role: text("role").notNull().default("admin"),
-});
+}).enableRLS();
 
 export const accounts = pgTable(
   "accounts",
@@ -135,13 +140,13 @@ export const accounts = pgTable(
       table.providerAccountId,
     ),
   }),
-);
+).enableRLS();
 
 export const sessions = pgTable("sessions", {
   sessionToken: text("session_token").primaryKey(),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   expires: timestamp("expires", { withTimezone: true }).notNull(),
-});
+}).enableRLS();
 
 export const verificationTokens = pgTable(
   "verification_tokens",
@@ -156,7 +161,7 @@ export const verificationTokens = pgTable(
       table.token,
     ),
   }),
-);
+).enableRLS();
 
 export type Enquiry = typeof enquiries.$inferSelect;
 export type Placement = typeof placements.$inferSelect;

@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Turnstile } from "@/components/forms/Turnstile";
 import { siteConfig } from "@/lib/siteConfig";
+import { MAX_CV_BYTES, MAX_CV_SIZE_MB } from "@/lib/validation";
 
 const emailField = z
   .string()
@@ -51,8 +52,6 @@ type Props = {
   body?: string;
   submitLabel?: string;
 };
-
-const MAX_CV_BYTES = 5 * 1024 * 1024;
 
 export function ConsultantForm({
   variant = "default",
@@ -124,7 +123,7 @@ export function ConsultantForm({
       return;
     }
     if (selected.size > MAX_CV_BYTES) {
-      setFileError("Your CV must be smaller than 5MB.");
+      setFileError(`Your CV must be ${MAX_CV_SIZE_MB} MB or smaller.`);
       setFile(null);
       event.target.value = "";
       return;
@@ -338,7 +337,7 @@ export function ConsultantForm({
             Upload your CV
           </label>
           <p className={`text-[0.82rem] ${isDark ? "text-white/55" : "text-graphite-500"}`}>
-            PDF, DOC or DOCX — maximum 5MB.
+            PDF, DOC or DOCX — maximum {MAX_CV_SIZE_MB} MB.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <label

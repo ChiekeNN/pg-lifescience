@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { enquiries, placements, siteStats, testimonials } from "@/db/schema";
 import { requireAdmin } from "@/lib/admin-guard";
 import { placementSchema, statSchema, testimonialSchema } from "@/lib/validation";
@@ -45,9 +45,9 @@ export async function savePlacement(formData: FormData): Promise<void> {
   };
 
   if (parsed.data.id) {
-    await db.update(placements).set(data).where(eq(placements.id, parsed.data.id));
+    await getDb().update(placements).set(data).where(eq(placements.id, parsed.data.id));
   } else {
-    await db.insert(placements).values(data);
+    await getDb().insert(placements).values(data);
   }
 
   revalidatePath("/admin/placements");
@@ -60,7 +60,7 @@ export async function deletePlacement(formData: FormData): Promise<void> {
   const id = Number(formData.get("id"));
   if (!id) fail("/admin/placements", "Missing placement id.");
 
-  await db.delete(placements).where(eq(placements.id, id));
+  await getDb().delete(placements).where(eq(placements.id, id));
   revalidatePath("/admin/placements");
   revalidatePath("/success-stories");
   redirect("/admin/placements?saved=1");
@@ -94,9 +94,9 @@ export async function saveTestimonial(formData: FormData): Promise<void> {
   };
 
   if (parsed.data.id) {
-    await db.update(testimonials).set(data).where(eq(testimonials.id, parsed.data.id));
+    await getDb().update(testimonials).set(data).where(eq(testimonials.id, parsed.data.id));
   } else {
-    await db.insert(testimonials).values(data);
+    await getDb().insert(testimonials).values(data);
   }
 
   revalidatePath("/admin/testimonials");
@@ -111,7 +111,7 @@ export async function deleteTestimonial(formData: FormData): Promise<void> {
   const id = Number(formData.get("id"));
   if (!id) fail("/admin/testimonials", "Missing testimonial id.");
 
-  await db.delete(testimonials).where(eq(testimonials.id, id));
+  await getDb().delete(testimonials).where(eq(testimonials.id, id));
   revalidatePath("/admin/testimonials");
   revalidatePath("/");
   redirect("/admin/testimonials?saved=1");
@@ -135,7 +135,7 @@ export async function saveStat(formData: FormData): Promise<void> {
 
   const { key, ...rest } = parsed.data;
 
-  await db
+  await getDb()
     .insert(siteStats)
     .values({ key, ...rest, updatedAt: new Date() })
     .onConflictDoUpdate({
@@ -156,7 +156,7 @@ export async function updateEnquiryStatus(formData: FormData): Promise<void> {
   const status = String(formData.get("status") ?? "new");
   if (!id) fail("/admin/enquiries", "Missing enquiry id.");
 
-  await db.update(enquiries).set({ status }).where(eq(enquiries.id, id));
+  await getDb().update(enquiries).set({ status }).where(eq(enquiries.id, id));
   revalidatePath("/admin/enquiries");
   redirect("/admin/enquiries?saved=1");
 }
@@ -166,7 +166,7 @@ export async function deleteEnquiry(formData: FormData): Promise<void> {
   const id = Number(formData.get("id"));
   if (!id) fail("/admin/enquiries", "Missing enquiry id.");
 
-  await db.delete(enquiries).where(eq(enquiries.id, id));
+  await getDb().delete(enquiries).where(eq(enquiries.id, id));
   revalidatePath("/admin/enquiries");
   redirect("/admin/enquiries?saved=1");
 }

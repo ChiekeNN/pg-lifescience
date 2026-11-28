@@ -13,7 +13,6 @@ export async function StatBand({
   columns?: 3 | 4;
 }) {
   const stats = await getStats(keys);
-  const isDark = tone === "dark";
 
   return (
     <div
@@ -31,7 +30,7 @@ export async function StatBand({
             description={stat.description}
             suffix={stat.suffix}
             prefix={stat.prefix}
-            tone={isDark ? "light" : "dark"}
+            tone={tone}
           />
         </Reveal>
       ))}

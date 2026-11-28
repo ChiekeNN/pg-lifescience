@@ -1,5 +1,5 @@
 import { desc, eq } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { placements, testimonials, type Placement, type Testimonial } from "@/db/schema";
 import { placementSeeds } from "@/content/successStories";
 import { testimonialSeeds } from "@/content/testimonials";
@@ -10,7 +10,7 @@ export type TestimonialView = Pick<Testimonial, "id" | "name" | "title" | "compa
 
 export async function getPublishedTestimonials(): Promise<TestimonialView[]> {
   try {
-    const rows = await db
+    const rows = await getDb()
       .select()
       .from(testimonials)
       .where(eq(testimonials.published, true))
@@ -41,7 +41,7 @@ export async function getPublishedTestimonials(): Promise<TestimonialView[]> {
 
 export async function getPublishedPlacements(): Promise<Placement[]> {
   try {
-    const rows = await db
+    const rows = await getDb()
       .select()
       .from(placements)
       .where(eq(placements.published, true))

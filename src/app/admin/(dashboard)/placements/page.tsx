@@ -1,5 +1,6 @@
+import { requireAdmin } from "@/lib/admin-guard";
 import { desc } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { placements } from "@/db/schema";
 import { deletePlacement, savePlacement } from "@/app/admin/actions";
 import { Banner } from "@/app/admin/(dashboard)/Banner";
@@ -17,7 +18,8 @@ export default async function AdminPlacementsPage({
 }: {
   searchParams: Promise<{ error?: string; saved?: string }>;
 }) {
-  const rows = await db.select().from(placements).orderBy(desc(placements.placedAt));
+  await requireAdmin();
+  const rows = await getDb().select().from(placements).orderBy(desc(placements.placedAt));
 
   return (
     <div className="space-y-8">

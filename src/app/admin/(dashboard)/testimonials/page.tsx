@@ -1,5 +1,6 @@
+import { requireAdmin } from "@/lib/admin-guard";
 import { asc } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { testimonials } from "@/db/schema";
 import { deleteTestimonial, saveTestimonial } from "@/app/admin/actions";
 import { Banner } from "@/app/admin/(dashboard)/Banner";
@@ -15,7 +16,8 @@ export default async function AdminTestimonialsPage({
 }: {
   searchParams: Promise<{ error?: string; saved?: string }>;
 }) {
-  const rows = await db.select().from(testimonials).orderBy(asc(testimonials.sortOrder));
+  await requireAdmin();
+  const rows = await getDb().select().from(testimonials).orderBy(asc(testimonials.sortOrder));
 
   return (
     <div className="space-y-8">

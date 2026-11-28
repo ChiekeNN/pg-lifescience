@@ -10,10 +10,14 @@ Turnstile.
 
 ```bash
 npm install
-cp .env.example .env        # then fill in the values below
-npx drizzle-kit push        # create / sync the PostgreSQL tables
+cp .env.example .env        # fill in database and admin values when those features are needed
+# npx drizzle-kit push      # review and sync tables only when a database is configured
 npm run dev                 # http://localhost:3000
 ```
+
+With no `DATABASE_URL`, the public pages can still be built and viewed. Content falls back to the
+local seed data; enquiry forms and staff sign-in are unavailable, and `/api/health` returns 503.
+Visitors are directed to email or telephone instead, and no enquiry is silently discarded.
 
 Production build:
 
@@ -28,6 +32,7 @@ Quality gates used before every release:
 npx next typegen
 npm exec tsc -- --noEmit
 npm run lint
+npm test
 npm run build
 ```
 
@@ -37,11 +42,11 @@ npm run build
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `DATABASE_URL` | yes | PostgreSQL connection string used by Drizzle (`src/db/index.ts`). |
-| `NEXT_PUBLIC_SITE_URL` | yes | Canonical URL for metadata, Open Graph tags, `sitemap.xml` and `robots.txt`. |
-| `AUTH_SECRET` | yes (prod) | Signing secret for NextAuth / Auth.js sessions. Generate with `openssl rand -base64 32`. |
-| `ADMIN_EMAIL` | no | Email of the seeded staff account (default `admin@pglifesciences.com`). |
-| `ADMIN_PASSWORD` | no | Password of the seeded staff account (default `PGLS-Admin-2024`). Change for production. |
+| `DATABASE_URL` | for database features | PostgreSQL connection string used by Drizzle (`src/db/index.ts`); omit for public-only mode. |
+| `NEXT_PUBLIC_SITE_URL` | recommended | Canonical URL for metadata, Open Graph tags, `sitemap.xml` and `robots.txt`. |
+| `AUTH_SECRET` | for admin | Unique signing secret of at least 32 characters for NextAuth / Auth.js sessions. Generate with `openssl rand -base64 32`. |
+| `ADMIN_EMAIL` | for first admin | Email of the initial staff account; there is no default. |
+| `ADMIN_PASSWORD` | for first admin | Unique password of at least 12 characters for the initial staff account; there is no default. |
 | `RESEND_API_KEY` | no | Resend API key. Without it, enquiries are still saved and emailed alerts are skipped. |
 | `RESEND_FROM_EMAIL` | no | From address for notification + auto-reply emails. |
 | `RESEND_TO_EMAIL` | no | Where enquiry notifications are delivered (default `info@pglifesciences.com`). |
@@ -126,7 +131,7 @@ src/
 1. `ConsultantForm` (React Hook Form + Zod) validates on the client.
 2. `POST /api/contact` re-validates the payload with the shared Zod schema, verifies the
    Cloudflare Turnstile token (skipped when no secret key is configured), stores the enquiry —
-   including any candidate CV (PDF/DOC/DOCX, max 5MB, stored as `bytea`) — and emails the team
+   including any candidate CV (PDF/DOC/DOCX, max 4 MB, stored as `bytea`) — and emails the team
    through Resend with an auto-reply to the sender.
 3. The contact page variant adds the **“I am a”** selector (Employer / Candidate), the CV upload
    (shown only for candidates) and a GDPR consent checkbox.
@@ -136,8 +141,12 @@ src/
 ## 6. Admin area
 
 `/admin` is protected by Auth.js (NextAuth) with a credentials provider backed by the `users`
-table. The account is seeded on first boot (and on the login page) using `ADMIN_EMAIL` /
-`ADMIN_PASSWORD`.
+table. When the table has no users, the first account is seeded on boot (and on the login page)
+only if both `ADMIN_EMAIL` and a unique `ADMIN_PASSWORD` of at least 12 characters are set.
+Credentials are never printed to logs. Changing these variables later does **not** update an
+existing user: rotate that user's password in the database using the application's password
+hashing format. If an older installation used the formerly documented default password, rotate it
+before exposing the site.
 
 * **Enquiries** — every submission, with status control (new → read → archived) and an
   authenticated CV download.
@@ -149,13 +158,27 @@ table. The account is seeded on first boot (and on the login page) using `ADMIN_
 
 ## 7. Deployment (Vercel)
 
-1. Push the repository to GitHub and import it into Vercel.
-2. Add a PostgreSQL provider (Neon, Supabase, Vercel Postgres) and set `DATABASE_URL`.
-3. Add the environment variables from the table above (`AUTH_SECRET`, `NEXT_PUBLIC_SITE_URL`,
-   `RESEND_API_KEY`, Turnstile keys, admin credentials).
-4. Run `npx drizzle-kit push` against the production database (or use `drizzle-kit migrate` in
-   CI) before the first deploy.
-5. The admin account, testimonials, placements and stat values are seeded automatically on boot.
+1. Push the repository to GitHub and import the repository root into Vercel as a Next.js project.
+   Set `NEXT_PUBLIC_SITE_URL` to the intended canonical URL.
+2. For a public-only deployment, leave `DATABASE_URL` unset. Public pages will use local content,
+   while online enquiries, staff sign-in and database health checks remain unavailable.
+3. To enable those features later, choose a dedicated PostgreSQL database (for example, Neon or
+   Supabase) and configure `DATABASE_URL`, a unique `AUTH_SECRET`, and the initial admin credentials
+   in Vercel. Configure separate preview and production databases where possible. Add Resend and
+   Turnstile values if those integrations are required.
+4. From a trusted environment, set `DATABASE_URL` to the intended database (or put it in `.env`)
+   and run `npx drizzle-kit push`. Review the proposed changes and back up any existing database
+   first; never point this at an unrelated production database. Drizzle filters introspection to
+   the table names in `drizzle.config.ts`; an existing table with one of those names can still be
+   changed, so use a dedicated database. Tables enable RLS without public policies, denying roles
+   such as Supabase's `anon` and `authenticated`. The server's database role must own the tables
+   or otherwise bypass RLS; never expose its credentials to the browser.
+5. Redeploy after configuring the variables. The admin account (when its credentials are set),
+   testimonials, placements and stat values are seeded on boot. `/api/health` returns 200 when
+   the database is reachable and 503 while no database is configured.
+6. Supply the referenced `public/images` assets before launch: the current repository does not
+   include the photographs, team images, world map or social-sharing logo referenced by the app.
+   Review placeholder testimonials and statistics before publishing them.
 
 ---
 

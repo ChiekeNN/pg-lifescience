@@ -7,7 +7,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { SectorCard } from "@/components/cards/SectorCard";
 import { ServiceCard } from "@/components/cards/ServiceCard";
 import { ProcessStep } from "@/components/cards/ProcessStep";
-import { ConsultantForm } from "@/components/forms/ConsultantForm";
+import { AvailableConsultantForm as ConsultantForm } from "@/components/forms/AvailableConsultantForm";
 import { PageHero } from "@/components/sections/PageHero";
 import { StatBand } from "@/components/sections/StatBand";
 import { TestimonialCarousel } from "@/components/sections/TestimonialCarousel";

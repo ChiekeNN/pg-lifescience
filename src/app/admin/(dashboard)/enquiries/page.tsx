@@ -1,5 +1,6 @@
+import { requireAdmin } from "@/lib/admin-guard";
 import { desc } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { enquiries } from "@/db/schema";
 import { deleteEnquiry, updateEnquiryStatus } from "@/app/admin/actions";
 import { Banner } from "@/app/admin/(dashboard)/Banner";
@@ -17,7 +18,8 @@ export default async function AdminEnquiriesPage({
 }: {
   searchParams: Promise<{ error?: string; saved?: string }>;
 }) {
-  const rows = await db.select().from(enquiries).orderBy(desc(enquiries.createdAt));
+  await requireAdmin();
+  const rows = await getDb().select().from(enquiries).orderBy(desc(enquiries.createdAt));
 
   return (
     <div className="space-y-8">

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { eq } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { enquiries } from "@/db/schema";
 import { auth } from "@/lib/auth";
 
@@ -19,7 +19,7 @@ export async function GET(
   const numericId = Number(id);
   if (!numericId) return new NextResponse("Not found", { status: 404 });
 
-  const rows = await db.select().from(enquiries).where(eq(enquiries.id, numericId)).limit(1);
+  const rows = await getDb().select().from(enquiries).where(eq(enquiries.id, numericId)).limit(1);
   const row = rows[0];
 
   if (!row || !row.cvData || !row.cvName) {

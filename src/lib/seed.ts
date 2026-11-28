@@ -1,20 +1,19 @@
 import { randomUUID } from "node:crypto";
 import { count, eq } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb, isDatabaseConfigured } from "@/db";
 import { placements, siteStats, testimonials, users } from "@/db/schema";
 import { placementSeeds } from "@/content/successStories";
 import { statDefinitions } from "@/content/stats";
 import { testimonialSeeds } from "@/content/testimonials";
 import { hashPassword } from "@/lib/password";
-
-export const DEFAULT_ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "admin@pglifesciences.com";
-export const DEFAULT_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "PGLS-Admin-2024";
+import { getInitialAdminCredentials } from "@/lib/security-config";
 
 /**
  * Idempotent seeding of the admin account, testimonials, placements and the
  * editable stat values. Safe to call on every admin page render.
  */
 export async function ensureSeedData() {
+  if (!isDatabaseConfigured()) return;
   try {
     await seedAdminUser();
     await seedTestimonials();
@@ -26,28 +25,38 @@ export async function ensureSeedData() {
 }
 
 async function seedAdminUser() {
-  const [existing] = await db.select({ count: count() }).from(users);
+  const [existing] = await getDb().select({ count: count() }).from(users);
   if ((existing?.count ?? 0) > 0) return;
 
-  await db.insert(users).values({
-    id: randomUUID(),
-    name: "PG Life Sciences Admin",
-    email: DEFAULT_ADMIN_EMAIL.toLowerCase(),
-    emailVerified: new Date(),
-    passwordHash: hashPassword(DEFAULT_ADMIN_PASSWORD),
-    role: "admin",
-  });
+  const credentials = getInitialAdminCredentials(process.env);
+  if (!credentials) {
+    console.warn(
+      "[seed] Initial admin not created: configure a valid ADMIN_EMAIL and a unique ADMIN_PASSWORD of at least 12 characters.",
+    );
+    return;
+  }
 
-  console.info(
-    `[seed] admin user created — email: ${DEFAULT_ADMIN_EMAIL} password: ${DEFAULT_ADMIN_PASSWORD}`,
-  );
+  const inserted = await getDb()
+    .insert(users)
+    .values({
+      id: randomUUID(),
+      name: "PG Life Sciences Admin",
+      email: credentials.email,
+      emailVerified: new Date(),
+      passwordHash: hashPassword(credentials.password),
+      role: "admin",
+    })
+    .onConflictDoNothing({ target: users.email })
+    .returning({ id: users.id });
+
+  if (inserted.length > 0) console.info("[seed] initial admin user created");
 }
 
 async function seedTestimonials() {
-  const [existing] = await db.select({ count: count() }).from(testimonials);
+  const [existing] = await getDb().select({ count: count() }).from(testimonials);
   if ((existing?.count ?? 0) > 0) return;
 
-  await db.insert(testimonials).values(
+  await getDb().insert(testimonials).values(
     testimonialSeeds.map((seed) => ({
       name: seed.name,
       title: seed.title,
@@ -60,10 +69,10 @@ async function seedTestimonials() {
 }
 
 async function seedPlacements() {
-  const [existing] = await db.select({ count: count() }).from(placements);
+  const [existing] = await getDb().select({ count: count() }).from(placements);
   if ((existing?.count ?? 0) > 0) return;
 
-  await db.insert(placements).values(
+  await getDb().insert(placements).values(
     placementSeeds.map((seed, index) => ({
       roleTitle: seed.roleTitle,
       sector: seed.sector,
@@ -79,9 +88,9 @@ async function seedPlacements() {
 
 async function seedStats() {
   for (const stat of statDefinitions) {
-    const [existing] = await db.select().from(siteStats).where(eq(siteStats.key, stat.key)).limit(1);
+    const [existing] = await getDb().select().from(siteStats).where(eq(siteStats.key, stat.key)).limit(1);
     if (existing) continue;
-    await db.insert(siteStats).values({
+    await getDb().insert(siteStats).values({
       key: stat.key,
       label: stat.label,
       value: stat.value,
