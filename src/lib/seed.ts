@@ -6,9 +6,7 @@ import { placementSeeds } from "@/content/successStories";
 import { statDefinitions } from "@/content/stats";
 import { testimonialSeeds } from "@/content/testimonials";
 import { hashPassword } from "@/lib/password";
-
-export const DEFAULT_ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "admin@pglifesciences.com";
-export const DEFAULT_ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? "PGLS-Admin-2024";
+import { getInitialAdminCredentials } from "@/lib/security-config";
 
 /**
  * Idempotent seeding of the admin account, testimonials, placements and the
@@ -29,18 +27,28 @@ async function seedAdminUser() {
   const [existing] = await db.select({ count: count() }).from(users);
   if ((existing?.count ?? 0) > 0) return;
 
-  await db.insert(users).values({
-    id: randomUUID(),
-    name: "PG Life Sciences Admin",
-    email: DEFAULT_ADMIN_EMAIL.toLowerCase(),
-    emailVerified: new Date(),
-    passwordHash: hashPassword(DEFAULT_ADMIN_PASSWORD),
-    role: "admin",
-  });
+  const credentials = getInitialAdminCredentials(process.env);
+  if (!credentials) {
+    console.warn(
+      "[seed] Initial admin not created: configure a valid ADMIN_EMAIL and a unique ADMIN_PASSWORD of at least 12 characters.",
+    );
+    return;
+  }
 
-  console.info(
-    `[seed] admin user created — email: ${DEFAULT_ADMIN_EMAIL} password: ${DEFAULT_ADMIN_PASSWORD}`,
-  );
+  const inserted = await db
+    .insert(users)
+    .values({
+      id: randomUUID(),
+      name: "PG Life Sciences Admin",
+      email: credentials.email,
+      emailVerified: new Date(),
+      passwordHash: hashPassword(credentials.password),
+      role: "admin",
+    })
+    .onConflictDoNothing({ target: users.email })
+    .returning({ id: users.id });
+
+  if (inserted.length > 0) console.info("[seed] initial admin user created");
 }
 
 async function seedTestimonials() {

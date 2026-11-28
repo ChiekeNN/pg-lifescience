@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { enquiries } from "@/db/schema";
 import { sendEnquiryEmails } from "@/lib/email";
-import { CV_ALLOWED_TYPES, MAX_CV_BYTES, enquirySchema } from "@/lib/validation";
+import { CV_ALLOWED_TYPES, MAX_CV_BYTES, MAX_CV_SIZE_MB, enquirySchema } from "@/lib/validation";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -85,7 +85,7 @@ export async function POST(request: Request) {
       }
       if (file.size > MAX_CV_BYTES) {
         return NextResponse.json(
-          { ok: false, message: "Your CV must be smaller than 5MB." },
+          { ok: false, message: `Your CV must be ${MAX_CV_SIZE_MB} MB or smaller.` },
           { status: 400 },
         );
       }

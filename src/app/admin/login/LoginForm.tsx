@@ -79,9 +79,7 @@ export function LoginForm() {
         </form>
 
         <p className="mt-8 border-t border-white/10 pt-6 text-[0.8rem] leading-relaxed text-white/45">
-          Seeded credentials are created on first sign-in and can be changed with the{" "}
-          <code className="text-accent-300">ADMIN_EMAIL</code> and{" "}
-          <code className="text-accent-300">ADMIN_PASSWORD</code> environment variables.
+          Contact your administrator if you need access or need to reset your password.
         </p>
       </div>
     </main>

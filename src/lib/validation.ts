@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-export const MAX_CV_BYTES = 5 * 1024 * 1024;
+// Leave room for multipart fields under Vercel's default request body limit.
+export const MAX_CV_SIZE_MB = 4;
+export const MAX_CV_BYTES = MAX_CV_SIZE_MB * 1024 * 1024;
 
 export const CV_ALLOWED_TYPES = [
   "application/pdf",
