@@ -77,7 +77,7 @@ test("social preview metadata points at bundled images", () => {
   }
 });
 
-test("the team section discloses placeholders without the removed wording", async () => {
+test("the team and career sections omit the removed wording", async () => {
   const previousDatabaseUrl = process.env.DATABASE_URL;
   delete process.env.DATABASE_URL;
   try {
@@ -90,6 +90,15 @@ test("the team section discloses placeholders without the removed wording", asyn
     const teamSection = html.slice(start, end);
     assert.match(teamSection, /portraits are AI-generated and the profiles are placeholders, not actual staff/i);
     assert.doesNotMatch(teamSection, /illustrative/i);
+
+    const careerHeading = html.indexOf("Supporting Your Career Growth");
+    assert.ok(careerHeading >= 0);
+    const careerStart = html.lastIndexOf("<section", careerHeading);
+    const careerEnd = html.indexOf("</section>", careerHeading);
+    assert.ok(careerStart >= 0 && careerEnd > careerStart);
+    const careerSection = html.slice(careerStart, careerEnd);
+    assert.doesNotMatch(careerSection, /AI-generated illustrative portrait/i);
+    assert.match(careerSection, /alt="AI-generated placeholder portrait of a life sciences professional"/);
   } finally {
     if (previousDatabaseUrl === undefined) delete process.env.DATABASE_URL;
     else process.env.DATABASE_URL = previousDatabaseUrl;
