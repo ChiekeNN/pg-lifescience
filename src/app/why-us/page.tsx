@@ -184,13 +184,10 @@ export default async function WhyUsPage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/team-2.jpg"
-                alt="Illustrative portrait of a life sciences professional"
+                alt="AI-generated placeholder portrait of a life sciences professional"
                 loading="lazy"
                 className="aspect-4/3 w-full object-cover"
               />
-              <figcaption className="bg-sand-100 px-5 py-2 text-xs font-medium text-graphite-600">
-                AI-generated illustrative portrait
-              </figcaption>
             </figure>
           </Reveal>
           <div>
