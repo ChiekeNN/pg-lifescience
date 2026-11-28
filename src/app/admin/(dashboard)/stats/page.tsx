@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin-guard";
 import { saveStat } from "@/app/admin/actions";
 import { Banner } from "@/app/admin/(dashboard)/Banner";
 import { getAllStats } from "@/lib/stats";
@@ -13,6 +14,7 @@ export default async function AdminStatsPage({
 }: {
   searchParams: Promise<{ error?: string; saved?: string }>;
 }) {
+  await requireAdmin();
   const stats = await getAllStats();
 
   return (

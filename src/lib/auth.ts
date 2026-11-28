@@ -1,12 +1,17 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { eq } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb, isDatabaseConfigured } from "@/db";
 import { users } from "@/db/schema";
 import { verifyPassword } from "@/lib/password";
-import { getAuthSecret } from "@/lib/security-config";
+import { getAuthSecret, hasValidAuthSecret } from "@/lib/security-config";
 
-export const { handlers, auth, signIn, signOut } = NextAuth({
+export function isAdminConfigured(): boolean {
+  return isDatabaseConfigured() && hasValidAuthSecret(process.env);
+}
+
+// NextAuth's configuration is evaluated only when staff authentication is used.
+const nextAuth = NextAuth(() => ({
   trustHost: true,
   secret: getAuthSecret(process.env),
   session: { strategy: "jwt", maxAge: 60 * 60 * 8 },
@@ -19,11 +24,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
+        if (!isAdminConfigured()) return null;
         const email = String(credentials?.email ?? "").trim().toLowerCase();
         const password = String(credentials?.password ?? "");
         if (!email || !password) return null;
 
-        const rows = await db.select().from(users).where(eq(users.email, email)).limit(1);
+        const rows = await getDb().select().from(users).where(eq(users.email, email)).limit(1);
         const user = rows[0];
         if (!user || !verifyPassword(password, user.passwordHash)) return null;
 
@@ -52,4 +58,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return session;
     },
   },
-});
+}));
+
+export const { handlers, signIn, signOut } = nextAuth;
+
+/** Never accept an admin session until both the database and secret are configured. */
+export async function auth() {
+  if (!isAdminConfigured()) return null;
+  return nextAuth.auth();
+}

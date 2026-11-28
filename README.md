@@ -10,10 +10,14 @@ Turnstile.
 
 ```bash
 npm install
-cp .env.example .env        # then fill in DATABASE_URL, AUTH_SECRET and admin credentials
-npx drizzle-kit push        # review and create / sync the PostgreSQL tables
+cp .env.example .env        # fill in database and admin values when those features are needed
+# npx drizzle-kit push      # review and sync tables only when a database is configured
 npm run dev                 # http://localhost:3000
 ```
+
+With no `DATABASE_URL`, the public pages can still be built and viewed. Content falls back to the
+local seed data; enquiry forms and staff sign-in are unavailable, and `/api/health` returns 503.
+Visitors are directed to email or telephone instead, and no enquiry is silently discarded.
 
 Production build:
 
@@ -38,9 +42,9 @@ npm run build
 
 | Variable | Required | Purpose |
 | --- | --- | --- |
-| `DATABASE_URL` | yes | PostgreSQL connection string used by Drizzle (`src/db/index.ts`). |
-| `NEXT_PUBLIC_SITE_URL` | yes | Canonical URL for metadata, Open Graph tags, `sitemap.xml` and `robots.txt`. |
-| `AUTH_SECRET` | yes | Unique signing secret of at least 32 characters for NextAuth / Auth.js sessions. Generate with `openssl rand -base64 32`. |
+| `DATABASE_URL` | for database features | PostgreSQL connection string used by Drizzle (`src/db/index.ts`); omit for public-only mode. |
+| `NEXT_PUBLIC_SITE_URL` | recommended | Canonical URL for metadata, Open Graph tags, `sitemap.xml` and `robots.txt`. |
+| `AUTH_SECRET` | for admin | Unique signing secret of at least 32 characters for NextAuth / Auth.js sessions. Generate with `openssl rand -base64 32`. |
 | `ADMIN_EMAIL` | for first admin | Email of the initial staff account; there is no default. |
 | `ADMIN_PASSWORD` | for first admin | Unique password of at least 12 characters for the initial staff account; there is no default. |
 | `RESEND_API_KEY` | no | Resend API key. Without it, enquiries are still saved and emailed alerts are skipped. |
@@ -155,21 +159,23 @@ before exposing the site.
 ## 7. Deployment (Vercel)
 
 1. Push the repository to GitHub and import the repository root into Vercel as a Next.js project.
-2. Choose a dedicated PostgreSQL database (for example, Neon or Supabase) and set `DATABASE_URL`.
-3. In Vercel, configure the environment variables from the table above for each deployment
-   environment. Generate a unique `AUTH_SECRET` and initial admin password, and set
-   `NEXT_PUBLIC_SITE_URL` to the site's intended canonical URL. Add Resend and Turnstile values
-   if those integrations are required.
+   Set `NEXT_PUBLIC_SITE_URL` to the intended canonical URL.
+2. For a public-only deployment, leave `DATABASE_URL` unset. Public pages will use local content,
+   while online enquiries, staff sign-in and database health checks remain unavailable.
+3. To enable those features later, choose a dedicated PostgreSQL database (for example, Neon or
+   Supabase) and configure `DATABASE_URL`, a unique `AUTH_SECRET`, and the initial admin credentials
+   in Vercel. Configure separate preview and production databases where possible. Add Resend and
+   Turnstile values if those integrations are required.
 4. From a trusted environment, set `DATABASE_URL` to the intended database (or put it in `.env`)
-   and run `npx drizzle-kit push` before the first deployment. Review the proposed changes and
-   back up any existing database first; never point this at an unrelated production database.
-   Drizzle reads `DATABASE_URL` and filters introspection to the table names in
-   `drizzle.config.ts`; an existing table with one of those names can still be changed, so use a
-   dedicated database. The tables enable row-level security without public policies, denying
-   unprivileged roles such as Supabase's `anon` and `authenticated` roles. The server's database
-   role must own the tables or otherwise bypass RLS; never expose its credentials to the browser.
-5. Deploy the project. The admin account (when its credentials are set), testimonials,
-   placements and stat values are seeded on boot. Check `/api/health` after deployment.
+   and run `npx drizzle-kit push`. Review the proposed changes and back up any existing database
+   first; never point this at an unrelated production database. Drizzle filters introspection to
+   the table names in `drizzle.config.ts`; an existing table with one of those names can still be
+   changed, so use a dedicated database. Tables enable RLS without public policies, denying roles
+   such as Supabase's `anon` and `authenticated`. The server's database role must own the tables
+   or otherwise bypass RLS; never expose its credentials to the browser.
+5. Redeploy after configuring the variables. The admin account (when its credentials are set),
+   testimonials, placements and stat values are seeded on boot. `/api/health` returns 200 when
+   the database is reachable and 503 while no database is configured.
 6. Supply the referenced `public/images` assets before launch: the current repository does not
    include the photographs, team images, world map or social-sharing logo referenced by the app.
    Review placeholder testimonials and statistics before publishing them.

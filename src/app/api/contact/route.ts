@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { db } from "@/db";
+import { getDb, isDatabaseConfigured } from "@/db";
 import { enquiries } from "@/db/schema";
 import { sendEnquiryEmails } from "@/lib/email";
 import { CV_ALLOWED_TYPES, MAX_CV_BYTES, MAX_CV_SIZE_MB, enquirySchema } from "@/lib/validation";
@@ -30,6 +30,15 @@ async function verifyTurnstile(token: string | undefined, ip: string | undefined
 }
 
 export async function POST(request: Request) {
+  if (!isDatabaseConfigured()) {
+    return NextResponse.json(
+      {
+        ok: false,
+        message: "Online enquiries are temporarily unavailable. Please email info@pglifesciences.com or call (202) 677-7268.",
+      },
+      { status: 503 },
+    );
+  }
   try {
     const formData = await request.formData();
 
@@ -96,7 +105,7 @@ export async function POST(request: Request) {
       cvSize = file.size;
     }
 
-    const [saved] = await db
+    const [saved] = await getDb()
       .insert(enquiries)
       .values({
         name: parsed.data.name,

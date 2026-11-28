@@ -1,6 +1,7 @@
+import { requireAdmin } from "@/lib/admin-guard";
 import Link from "next/link";
 import { count, desc, eq } from "drizzle-orm";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { enquiries, placements, testimonials } from "@/db/schema";
 import { getAllStats } from "@/lib/stats";
 
@@ -14,14 +15,15 @@ const statCards = [
 ] as const;
 
 export default async function AdminOverviewPage() {
+  await requireAdmin();
   const [enquiryRows, placementRows, testimonialRows, stats] = await Promise.all([
-    db.select({ count: count() }).from(enquiries),
-    db.select({ count: count() }).from(placements),
-    db.select({ count: count() }).from(testimonials),
+    getDb().select({ count: count() }).from(enquiries),
+    getDb().select({ count: count() }).from(placements),
+    getDb().select({ count: count() }).from(testimonials),
     getAllStats(),
   ]);
 
-  const latest = await db
+  const latest = await getDb()
     .select()
     .from(enquiries)
     .orderBy(desc(enquiries.createdAt))

@@ -1,7 +1,9 @@
 "use server";
 
-import { signOut } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { isAdminConfigured, signOut } from "@/lib/auth";
 
 export async function signOutAction() {
+  if (!isAdminConfigured()) redirect("/admin/login");
   await signOut({ redirectTo: "/admin/login" });
 }

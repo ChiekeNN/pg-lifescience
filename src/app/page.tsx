@@ -6,7 +6,7 @@ import { ActionLink } from "@/components/ui/ActionLink";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { SectorCard } from "@/components/cards/SectorCard";
-import { ConsultantForm } from "@/components/forms/ConsultantForm";
+import { AvailableConsultantForm as ConsultantForm } from "@/components/forms/AvailableConsultantForm";
 import { StatBand } from "@/components/sections/StatBand";
 import { TestimonialCarousel } from "@/components/sections/TestimonialCarousel";
 import { CTASection } from "@/components/sections/CTASection";

@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { Reveal } from "@/components/ui/Reveal";
-import { ConsultantForm } from "@/components/forms/ConsultantForm";
+import { AvailableConsultantForm as ConsultantForm } from "@/components/forms/AvailableConsultantForm";
 import { LinkedInIcon } from "@/components/ui/Icons";
 import { PageHero } from "@/components/sections/PageHero";
 import { contactContent } from "@/content/contact";
 import { siteConfig } from "@/lib/siteConfig";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Contact",

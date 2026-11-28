@@ -1,4 +1,4 @@
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { siteStats } from "@/db/schema";
 import { eq, inArray } from "drizzle-orm";
 import { statByKey, statDefinitions, type StatDefinition, type StatKey } from "@/content/stats";
@@ -10,7 +10,7 @@ import { statByKey, statDefinitions, type StatDefinition, type StatKey } from "@
  */
 export async function getStats(keys: StatKey[]): Promise<StatDefinition[]> {
   try {
-    const rows = await db
+    const rows = await getDb()
       .select()
       .from(siteStats)
       .where(inArray(siteStats.key, keys as string[]));
@@ -35,7 +35,7 @@ export async function getStats(keys: StatKey[]): Promise<StatDefinition[]> {
 
 export async function getAllStats(): Promise<StatDefinition[]> {
   try {
-    const rows = await db.select().from(siteStats);
+    const rows = await getDb().select().from(siteStats);
     return statDefinitions.map((fallback) => {
       const row = rows.find((item) => item.key === fallback.key);
       if (!row) return fallback;
@@ -55,7 +55,7 @@ export async function getAllStats(): Promise<StatDefinition[]> {
 
 export async function getStatByKey(key: StatKey): Promise<StatDefinition> {
   try {
-    const rows = await db.select().from(siteStats).where(eq(siteStats.key, key)).limit(1);
+    const rows = await getDb().select().from(siteStats).where(eq(siteStats.key, key)).limit(1);
     const row = rows[0];
     const fallback = statByKey(key);
     if (!row) return fallback;
