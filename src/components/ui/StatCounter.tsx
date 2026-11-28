@@ -18,6 +18,12 @@ function easeOutExpo(t: number) {
   return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
 }
 
+/** Frame timestamps can precede the effect start when a frame is delayed. */
+export function getCounterProgress(now: number, start: number, durationMs: number): number {
+  if (durationMs <= 0) return 1;
+  return Math.max(0, Math.min((now - start) / durationMs, 1));
+}
+
 /**
  * Count-up counter that animates the first time it scrolls into view.
  *
@@ -47,7 +53,7 @@ export function StatCounter({
     const start = performance.now();
 
     const tick = (now: number) => {
-      const step = Math.min((now - start) / durationMs, 1);
+      const step = getCounterProgress(now, start, durationMs);
       setProgress(step);
       if (step < 1) frame = requestAnimationFrame(tick);
     };
