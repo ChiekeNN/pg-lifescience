@@ -43,11 +43,15 @@ export function PageHero({
             src={image}
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover opacity-30"
+            className="absolute inset-0 h-full w-full object-cover object-[65%_center] opacity-70"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-b from-ink-950/90 via-ink-950/75 to-ink-950"
+            className="absolute inset-0 bg-gradient-to-r from-ink-950 via-ink-950/80 to-ink-950/35"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-ink-950/90 via-transparent to-ink-950/30"
           />
         </>
       ) : (

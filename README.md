@@ -112,7 +112,7 @@ src/
 | Header/footer copy, phone, email, address, LinkedIn | `src/lib/siteConfig.ts` |
 | Home page copy | `src/content/home.ts` |
 | Sectors, services, process steps | `src/content/sectors.ts` |
-| Why Us copy and team bios | `src/content/whyUs.ts` |
+| Why Us copy, team bios and portrait placeholder flags | `src/content/whyUs.ts` |
 | Success Stories copy and placement seeds | `src/content/successStories.ts` |
 | Contact page copy | `src/content/contact.ts` |
 | Testimonial seed quotes | `src/content/testimonials.ts` |
@@ -176,9 +176,10 @@ before exposing the site.
 5. Redeploy after configuring the variables. The admin account (when its credentials are set),
    testimonials, placements and stat values are seeded on boot. `/api/health` returns 200 when
    the database is reachable and 503 while no database is configured.
-6. Supply the referenced `public/images` assets before launch: the current repository does not
-   include the photographs, team images, world map or social-sharing logo referenced by the app.
-   Review placeholder testimonials and statistics before publishing them.
+6. Site imagery is bundled in `public/images`; see `public/images/ATTRIBUTION.md` for its
+   provenance. The laboratory imagery and team portraits are AI-generated illustrations, not
+   photographs of actual PG Life Sciences staff or offices. Replace the team portraits, bios,
+   testimonials and statistics with approved content before presenting them as authentic.
 
 ---
 

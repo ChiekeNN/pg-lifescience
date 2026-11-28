@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { SiteFooter, SiteHeader } from "@/components/layout/SiteChrome";
-import { siteConfig, absoluteUrl } from "@/lib/siteConfig";
+import { siteConfig, absoluteUrl, socialImage } from "@/lib/siteConfig";
 import "./globals.css";
 
 const display = localFont({
@@ -45,14 +45,7 @@ export const metadata: Metadata = {
     siteName: siteConfig.name,
     title: `${siteConfig.name} — ${siteConfig.tagline}`,
     description: siteConfig.description,
-    images: [
-      {
-        url: absoluteUrl("/images/hero-lab.jpg"),
-        width: 1600,
-        height: 900,
-        alt: "Life science consultants working with a research team",
-      },
-    ],
+    images: [socialImage()],
   },
   twitter: {
     card: "summary_large_image",
@@ -104,6 +97,11 @@ const organizationJsonLd = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
+      <head>
+        <noscript>
+          <style>{`[data-reveal], [data-headline-letter] { opacity: 1 !important; transform: none !important; }`}</style>
+        </noscript>
+      </head>
       <body className="min-h-screen bg-sand-50 text-graphite-900 antialiased">
         <a
           href="#main-content"

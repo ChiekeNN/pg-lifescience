@@ -14,7 +14,7 @@ import { homeContent } from "@/content/home";
 import { homeStats } from "@/content/stats";
 import { sectorColumns } from "@/content/sectors";
 import { getPublishedTestimonials } from "@/lib/content-db";
-import { siteConfig } from "@/lib/siteConfig";
+import { siteConfig, socialImage } from "@/lib/siteConfig";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +28,7 @@ export const metadata: Metadata = {
     description:
       "Executive search consultancy for life science organisations. We connect top talent with life science organisations worldwide.",
     url: "/",
+    images: [socialImage()],
   },
 };
 
@@ -41,8 +42,8 @@ export default async function HomePage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={homeContent.hero.image}
-          alt="Life science consultants working with a research team in a modern laboratory"
-          className="absolute inset-0 h-full w-full object-cover opacity-40"
+          alt="Professionals discussing research in a modern laboratory"
+          className="absolute inset-0 h-full w-full object-cover object-[65%_center] opacity-60"
           fetchPriority="high"
         />
         <div
@@ -147,7 +148,7 @@ export default async function HomePage() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={homeContent.whoWeAre.image}
-                  alt="PG Life Sciences consultants with laboratory partners"
+                  alt="A scientific researcher in conversation with a business professional"
                   loading="lazy"
                   className="aspect-4/3 w-full object-cover"
                 />

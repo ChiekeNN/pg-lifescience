@@ -6,7 +6,7 @@ import { AvailableConsultantForm as ConsultantForm } from "@/components/forms/Av
 import { LinkedInIcon } from "@/components/ui/Icons";
 import { PageHero } from "@/components/sections/PageHero";
 import { contactContent } from "@/content/contact";
-import { siteConfig } from "@/lib/siteConfig";
+import { siteConfig, socialImage } from "@/lib/siteConfig";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +20,7 @@ export const metadata: Metadata = {
     description:
       "Speak to a consultant about your life science leadership or specialist hiring needs.",
     url: "/contact",
+    images: [socialImage()],
   },
 };
 
