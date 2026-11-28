@@ -10,7 +10,7 @@ import { CTASection } from "@/components/sections/CTASection";
 import { successContent } from "@/content/successStories";
 import { regions, successStats } from "@/content/stats";
 import { getPublishedPlacements, getPublishedTestimonials } from "@/lib/content-db";
-import { siteConfig } from "@/lib/siteConfig";
+import { siteConfig, socialImage } from "@/lib/siteConfig";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +24,7 @@ export const metadata: Metadata = {
     description:
       "Case studies, placements and testimonials from life science organisations we have hired for.",
     url: "/success-stories",
+    images: [socialImage("/images/success-hero.jpg")],
   },
 };
 

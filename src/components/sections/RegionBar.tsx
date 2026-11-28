@@ -1,9 +1,9 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { Globe } from "lucide-react";
-import { useInView } from "framer-motion";
 import { useRef } from "react";
+import { useHydratedReducedMotion } from "@/lib/use-hydrated-reduced-motion";
 
 export type RegionDatum = {
   label: string;
@@ -20,7 +20,7 @@ export function RegionBar({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.3 });
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
   const isDark = tone === "dark";
 
   return (

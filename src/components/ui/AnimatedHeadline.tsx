@@ -1,7 +1,8 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import type { ReactNode } from "react";
+import { useHydratedReducedMotion } from "@/lib/use-hydrated-reduced-motion";
 
 type Tag = "h1" | "h2" | "h3" | "p" | "span";
 
@@ -35,7 +36,7 @@ export function AnimatedHeadline({
   delay = 0,
   trailing,
 }: AnimatedHeadlineProps) {
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useHydratedReducedMotion();
   const words = text.split(" ");
 
   if (reduceMotion) {
@@ -57,6 +58,7 @@ export function AnimatedHeadline({
           {word.split("").map((letter, letterIndex) => (
             <motion.span
               key={`${letter}-${letterIndex}`}
+              data-headline-letter
               className={`inline-block ${wordClassName}`}
               variants={{
                 hidden: { y: "110%", opacity: 0 },

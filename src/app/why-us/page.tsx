@@ -9,7 +9,7 @@ import { TestimonialCarousel } from "@/components/sections/TestimonialCarousel";
 import { CTASection } from "@/components/sections/CTASection";
 import { teamMembers, whyUsContent } from "@/content/whyUs";
 import { getPublishedTestimonials } from "@/lib/content-db";
-import { siteConfig } from "@/lib/siteConfig";
+import { siteConfig, socialImage } from "@/lib/siteConfig";
 
 export const dynamic = "force-dynamic";
 
@@ -23,6 +23,7 @@ export const metadata: Metadata = {
     description:
       "Personalised service, a global network and unrivalled industry insight into life science recruitment.",
     url: "/why-us",
+    images: [socialImage("/images/why-us-lab.jpg")],
   },
 };
 
@@ -105,7 +106,7 @@ export default async function WhyUsPage() {
           <SectionHeading
             eyebrow="The team"
             title="Senior consultants, not hand-offs"
-            body="Placeholder bios written for the build — replace with approved team profiles before launch."
+            body="AI-generated illustrative portraits and placeholder bios — replace with approved team photos and profiles."
           />
           <div className="mt-14 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
             {teamMembers.map((member, index) => (
@@ -162,7 +163,7 @@ export default async function WhyUsPage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/world-map.jpg"
-                alt="World map showing the countries PG Life Sciences has placed talent in"
+                alt="Illustrated world map"
                 loading="lazy"
                 className="w-full opacity-70 mix-blend-screen"
               />
@@ -183,10 +184,13 @@ export default async function WhyUsPage() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/team-2.jpg"
-                alt="A PG Life Sciences consultant"
+                alt="Illustrative portrait of a life sciences professional"
                 loading="lazy"
                 className="aspect-4/3 w-full object-cover"
               />
+              <figcaption className="bg-sand-100 px-5 py-2 text-xs font-medium text-graphite-600">
+                AI-generated illustrative portrait
+              </figcaption>
             </figure>
           </Reveal>
           <div>

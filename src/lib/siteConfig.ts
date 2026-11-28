@@ -55,3 +55,13 @@ export const socialLinks = [
 export function absoluteUrl(path: string) {
   return `${siteConfig.url.replace(/\/$/, "")}${path.startsWith("/") ? path : `/${path}`}`;
 }
+
+/** The bundled hero images share these dimensions for social previews. */
+export function socialImage(path = "/images/hero-lab.jpg") {
+  return {
+    url: absoluteUrl(path),
+    width: 1376,
+    height: 768,
+    alt: "Illustrative image of life sciences professionals",
+  };
+}

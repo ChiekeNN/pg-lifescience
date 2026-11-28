@@ -20,7 +20,7 @@ import {
 } from "@/content/sectors";
 import { homeStats } from "@/content/stats";
 import { getPublishedTestimonials } from "@/lib/content-db";
-import { siteConfig } from "@/lib/siteConfig";
+import { siteConfig, socialImage } from "@/lib/siteConfig";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +34,7 @@ export const metadata: Metadata = {
     description:
       "Expert life science recruitment across research, pharma services and biotechnology.",
     url: "/sectors-and-services",
+    images: [socialImage("/images/sectors-lab.jpg")],
   },
 };
 
